@@ -1,3 +1,11 @@
 spring:
   application:
     name: users
+
+  config:
+    import: optional:classpath:.env.properties
+
+encryption:
+  secretKey: ${ENCRYPTION_SECRET_KEY}
+  salt: ${ENCRYPTION_SALT}
+  algorithm: ${ENCRYPTION_ALGORITHM}
