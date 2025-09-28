@@ -16,4 +16,5 @@ public interface UserRepository {
     List<User> findAllSortedByField(UserField field);
     List<User> findAll();
     Optional<User> findById(UUID id);
+    boolean validateCredentials(String taxId, String password);
 }

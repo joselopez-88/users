@@ -1,7 +1,6 @@
 package com.java.test.chakray.service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -11,6 +10,7 @@ import com.java.test.chakray.enums.RestrictionType;
 import com.java.test.chakray.enums.UserField;
 import com.java.test.chakray.mapper.UserMapper;
 import com.java.test.chakray.model.dto.request.UserRequest;
+import com.java.test.chakray.model.dto.response.UserResponse;
 import com.java.test.chakray.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -34,19 +34,23 @@ public class UserService {
     public boolean delete(UUID id){
         return userRepository.delete(id);
     }
-    public List<User> findAllByField(UserField fieldFilter, RestrictionType restriction, String fieldValue){
-        return userRepository.findAllByField(fieldFilter, restriction, fieldValue);
+    public List<UserResponse> findAllByField(UserField fieldFilter, RestrictionType restriction, String fieldValue){
+        return userRepository.findAllByField(fieldFilter, restriction, fieldValue)
+            .stream()
+            .map(userMapper::mapToUserResponse)
+            .toList();
     }
 
-    public List<User> findAllSortedByField(UserField field){
-        return userRepository.findAllSortedByField(field);
+    public List<UserResponse> findAllSortedByField(UserField field){
+        return userRepository.findAllSortedByField(field).stream()
+            .map(userMapper::mapToUserResponse)
+            .toList();
     
     }
-    public List<User> findAll(){
-        return userRepository.findAll();
+
+    public boolean validateCredentials(String taxId, String password) {
+        return userRepository.validateCredentials(taxId, password);
     }
-    public Optional<User> findById(UUID id){
-        return userRepository.findById(id);
-    }
+
 }
 

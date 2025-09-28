@@ -15,15 +15,13 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.java.test.chakray.entity.User;
-import com.java.test.chakray.enums.RestrictionType;
 import com.java.test.chakray.enums.UserField;
 import com.java.test.chakray.model.dto.request.LoginRequest;
 import com.java.test.chakray.model.dto.request.UserRequest;
 import com.java.test.chakray.model.dto.response.BaseResponse;
+import com.java.test.chakray.model.dto.response.UserResponse;
 import com.java.test.chakray.model.filter.UserFilter;
 import com.java.test.chakray.service.UserService;
-import com.java.test.chakray.service.cipher.EncryptionService;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,16 +36,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class UserController {
 
     private final UserService userService;
-    private final EncryptionService encryptionService;
 
     @GetMapping("/sort")
-    public List<User> showUsersSortedByField(@RequestParam(name = "sortedBy", defaultValue = "id") String sortedBy) {
+    public List<UserResponse> showUsersSortedByField(@RequestParam(name = "sortedBy", defaultValue = "id") String sortedBy) {
         UserField field = UserField.valueOf(sortedBy.toUpperCase());
         return userService.findAllSortedByField(field);
     }
 
     @GetMapping("/filter")
-    public List<User> showUsersFilterByField(@RequestParam("filter") UserFilter filter) {
+    public List<UserResponse> showUsersFilterByField(@RequestParam("filter") UserFilter filter) {
         return userService.findAllByField(filter.getField(), filter.getRestriction(), filter.getValue());
     }
 
@@ -89,11 +86,19 @@ public class UserController {
 
     @PostMapping("login")
     public ResponseEntity<BaseResponse> login(@RequestBody LoginRequest credentials) {
-        userService.findAllByField(UserField.TAX_ID, RestrictionType.EQUALS, credentials.getTaxId())
-            .stream()
-            .filter(user -> user.getPassword().equals(encryptionService.encrypt(credentials.getPassword())))
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Invalid tax ID or password"));
+        boolean valid = userService.validateCredentials(
+            credentials.getTaxId(), 
+            credentials.getPassword()
+        );
+        if (!valid) {
+            return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(BaseResponse.builder()
+                    .status("error")
+                    .code(HttpStatus.UNAUTHORIZED.value())
+                    .message("Invalid credentials")
+                    .build());
+        }
         
         return ResponseEntity
             .status(HttpStatus.OK)

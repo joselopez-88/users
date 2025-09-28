@@ -27,30 +27,44 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public boolean save(User user) {
+        if (findByTaxId(user.getTaxId().trim()).isPresent()) {
+            throw new IllegalArgumentException("User with taxId " + user.getTaxId() + " already exists.");
+        }
         user.setId(UUID.randomUUID());
         user.setPassword(encryptionService.encrypt(user.getPassword().trim()));
-        user.setCreateAt(DateTimeUtils.getNowInMadagascarZonedDateTime());
+        user.setCreatedAt(DateTimeUtils.getNowInMadagascarZonedDateTime());
         user.getAddresses().forEach(address -> address.setId(++addressIdCounter));
         return users.add(user);
     }
 
+    private Optional<User> findByTaxId(String taxId) {
+        return users.stream().filter(user -> user.getTaxId().equals(taxId)).findFirst();
+    }
+
     @Override
     public boolean update(UUID id, User user) {
+        
         Optional<User> existingUserOpt = findById(id);
         if (existingUserOpt.isEmpty()) {
             throw new IllegalArgumentException("User with id " + id + " not found.");
         }
+
+        Optional<User> existUserTaxId = findByTaxId(user.getTaxId().trim());
+        if (existUserTaxId.isPresent() && !existUserTaxId.get().getId().equals(id)) {
+            throw new IllegalArgumentException("User with taxId " + user.getTaxId() + " already exists.");
+        }
+        
         User existingUser = existingUserOpt.get();
 
         existingUser.setEmail(user.getEmail().trim());
         existingUser.setName(user.getName().trim());
         existingUser.setPhone(user.getPhone().trim());
         existingUser.setTaxId(user.getTaxId().trim());
+
         existingUser.setPassword(encryptionService.encrypt(user.getPassword().trim()));
 
         existingUser.setAddresses(user.getAddresses());
         existingUser.getAddresses().forEach(address -> address.setId(++addressIdCounter));
-
         delete(user.getId());
         return users.add(existingUser);
     }
@@ -74,7 +88,7 @@ public class UserRepositoryImpl implements UserRepository {
             case PHONE -> Comparator.comparing(User::getPhone);
             case TAX_ID -> Comparator.comparing(User::getTaxId);
             case ID -> Comparator.comparing(User::getId);
-            case CREATED_AT -> Comparator.comparing(User::getCreateAt);
+            case CREATED_AT -> Comparator.comparing(User::getCreatedAt);
         };
         return users.stream().sorted(comparator).collect(Collectors.toList());
     }
@@ -101,7 +115,7 @@ public class UserRepositoryImpl implements UserRepository {
             case PHONE -> user.getPhone();
             case TAX_ID -> user.getTaxId();
             case ID -> user.getId().toString();
-            case CREATED_AT -> DateTimeUtils.getFormattedDate(user.getCreateAt());
+            case CREATED_AT -> DateTimeUtils.getFormattedDate(user.getCreatedAt());
         };
 
         String fieldLower = fieldContent.toLowerCase();
@@ -113,6 +127,13 @@ public class UserRepositoryImpl implements UserRepository {
             case STARTS_WITH -> fieldLower.startsWith(valueLower);
             case ENDS_WITH -> fieldLower.endsWith(valueLower);
         };
+    }
+
+    @Override
+    public boolean validateCredentials(String taxId, String password) {
+        String encryptedPassword = encryptionService.encrypt(password.trim());
+        return users.stream()
+            .anyMatch(user -> user.getTaxId().equals(taxId.trim()) && user.getPassword().equals(encryptedPassword));
     }
 
 }

@@ -33,4 +33,9 @@ public class AddressMapper {
             .collect(java.util.stream.Collectors.toSet());
     }
 
+    Set<AddressResponse> mapToAddressResponseSet(Set<Address> addresses){
+        return addresses.stream()
+            .map(this::mapToAddressResponse)
+            .collect(java.util.stream.Collectors.toSet());
+    }
 }
