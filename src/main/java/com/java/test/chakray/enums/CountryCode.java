@@ -1,5 +1,7 @@
 package com.java.test.chakray.enums;
 
+import java.util.HashMap;
+import java.util.Map;
 
 public enum CountryCode {
 
@@ -206,13 +208,28 @@ public enum CountryCode {
         return dialCode;
     }
 
-    public static boolean startsWithValidCode(String phoneNumber) {
-        for (CountryCode cc : values()) {
-            if (phoneNumber.startsWith(cc.getDialCode())) {
-                String numberPart = phoneNumber.substring(cc.getDialCode().length());
-                return numberPart.matches("\\d{10}");
-            }
+    private static final Map<String, CountryCode> CODE_MAP = new HashMap<>();
+
+    static {
+        for (CountryCode c : values()) {
+            CODE_MAP.put(c.getDialCode(), c);
         }
-        return false;
     }
+
+    public static CountryCode fromCode(String code) {
+        return CODE_MAP.get(code);
+    }
+
+    public static boolean startsWithValidCode(String phoneNumber) {
+
+        if(phoneNumber.length() < 10 || phoneNumber.length() > 14) {
+            return false;
+        }
+
+        String phonePart = phoneNumber.substring(phoneNumber.length() - 10);
+        String codePart = phoneNumber.substring(0, phoneNumber.length() - 10);
+
+        return phonePart.matches("\\d{10}") && fromCode(codePart) != null;
+    }
+
 }
