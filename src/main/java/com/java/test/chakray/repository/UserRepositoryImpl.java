@@ -1,7 +1,5 @@
 package com.java.test.chakray.repository;
 
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +12,7 @@ import com.java.test.chakray.entity.User;
 import com.java.test.chakray.enums.RestrictionType;
 import com.java.test.chakray.enums.UserField;
 import com.java.test.chakray.service.cipher.EncryptionService;
+import com.java.test.chakray.util.DateTimeUtils;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,15 +22,14 @@ public class UserRepositoryImpl implements UserRepository {
 
     private final EncryptionService encryptionService;
     private final List<User> users;
-    private static final String MADAGASCAR_TIME_ZONE = "Indian/Antananarivo";
 
     private static transient long addressIdCounter = 5;
 
     @Override
     public boolean save(User user) {
         user.setId(UUID.randomUUID());
-        user.setPassword(encryptionService.encrypt(user.getPassword()));
-        user.setCreateAt(ZonedDateTime.now(ZoneId.of(MADAGASCAR_TIME_ZONE)));
+        user.setPassword(encryptionService.encrypt(user.getPassword().trim()));
+        user.setCreateAt(DateTimeUtils.getNowInMadagascarZonedDateTime());
         user.getAddresses().forEach(address -> address.setId(++addressIdCounter));
         return users.add(user);
     }
@@ -44,11 +42,11 @@ public class UserRepositoryImpl implements UserRepository {
         }
         User existingUser = existingUserOpt.get();
 
-        existingUser.setEmail(user.getEmail());
-        existingUser.setName(user.getName());
-        existingUser.setPhone(user.getPhone());
-        existingUser.setTaxId(user.getTaxId());
-        existingUser.setPassword(encryptionService.encrypt(user.getPassword()));
+        existingUser.setEmail(user.getEmail().trim());
+        existingUser.setName(user.getName().trim());
+        existingUser.setPhone(user.getPhone().trim());
+        existingUser.setTaxId(user.getTaxId().trim());
+        existingUser.setPassword(encryptionService.encrypt(user.getPassword().trim()));
 
         existingUser.setAddresses(user.getAddresses());
         existingUser.getAddresses().forEach(address -> address.setId(++addressIdCounter));
@@ -103,7 +101,7 @@ public class UserRepositoryImpl implements UserRepository {
             case PHONE -> user.getPhone();
             case TAX_ID -> user.getTaxId();
             case ID -> user.getId().toString();
-            case CREATED_AT -> user.getCreateAt().toString();
+            case CREATED_AT -> DateTimeUtils.getFormattedDate(user.getCreateAt());
         };
 
         String fieldLower = fieldContent.toLowerCase();

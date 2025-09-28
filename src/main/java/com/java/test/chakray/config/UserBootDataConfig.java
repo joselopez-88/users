@@ -13,6 +13,7 @@ import com.java.test.chakray.entity.Address;
 import com.java.test.chakray.entity.User;
 import com.java.test.chakray.enums.CountryCode;
 import com.java.test.chakray.service.cipher.EncryptionService;
+import com.java.test.chakray.util.DateTimeUtils;
 
 import lombok.RequiredArgsConstructor;
 
@@ -56,6 +57,10 @@ public class UserBootDataConfig {
             .countryCode(CountryCode.UA)
             .build();            
 
+        String sdate1 = "27-09-2025 08:30";
+        String sdate2 = "27-09-2025 14:45";
+        String sdate3 = "27-09-2025 20:15";
+
         User user1 = User.builder()
             .id(UUID.randomUUID())
             .email("jose.gonzalez@example.com")
@@ -64,6 +69,7 @@ public class UserBootDataConfig {
             .password(encryptionService.encrypt("S3gura!2025"))
             .taxId("GONJ850324H12")
             .addresses(new HashSet<>(Arrays.asList(a1, a2)))
+            .createAt(DateTimeUtils.parseToMadagascarZonedDateTime(sdate1))
             .build();
         User user2 = User.builder()
              .id(UUID.randomUUID())
@@ -73,6 +79,7 @@ public class UserBootDataConfig {
             .password(encryptionService.encrypt("M@rt!nez#99"))
             .taxId("MART990101A1B")
             .addresses(new HashSet<>(Arrays.asList(a3, a4)))
+            .createAt(DateTimeUtils.parseToMadagascarZonedDateTime(sdate2))
             .build();
         User user3 = User.builder()
             .id(UUID.randomUUID())
@@ -82,6 +89,7 @@ public class UserBootDataConfig {
             .password(encryptionService.encrypt("LLoP_0305$"))
             .taxId("LOPE030515Z9X")
             .addresses(new HashSet<>(Arrays.asList(a5)))
+            .createAt(DateTimeUtils.parseToMadagascarZonedDateTime(sdate3))
             .build();    
 
         return new ArrayList<>(Arrays.asList(user1, user2, user3));

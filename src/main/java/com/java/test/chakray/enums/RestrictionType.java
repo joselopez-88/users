@@ -16,7 +16,7 @@ public enum RestrictionType {
         return code;
     }
 
-    public static RestrictionType fromCode(String code) {
+    public static RestrictionType fromValue(String code) {
         for (RestrictionType r : values()) {
             if (r.code.equalsIgnoreCase(code)) {
                 return r;
