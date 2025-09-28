@@ -69,7 +69,7 @@ public class UserBootDataConfig {
             .password(encryptionService.encrypt("S3gura!2025"))
             .taxId("GONJ850324H12")
             .addresses(new HashSet<>(Arrays.asList(a1, a2)))
-            .createAt(DateTimeUtils.parseToMadagascarZonedDateTime(sdate1))
+            .createdAt(DateTimeUtils.parseToMadagascarZonedDateTime(sdate1))
             .build();
         User user2 = User.builder()
              .id(UUID.randomUUID())
@@ -79,7 +79,7 @@ public class UserBootDataConfig {
             .password(encryptionService.encrypt("M@rt!nez#99"))
             .taxId("MART990101A1B")
             .addresses(new HashSet<>(Arrays.asList(a3, a4)))
-            .createAt(DateTimeUtils.parseToMadagascarZonedDateTime(sdate2))
+            .createdAt(DateTimeUtils.parseToMadagascarZonedDateTime(sdate2))
             .build();
         User user3 = User.builder()
             .id(UUID.randomUUID())
@@ -89,7 +89,7 @@ public class UserBootDataConfig {
             .password(encryptionService.encrypt("LLoP_0305$"))
             .taxId("LOPE030515Z9X")
             .addresses(new HashSet<>(Arrays.asList(a5)))
-            .createAt(DateTimeUtils.parseToMadagascarZonedDateTime(sdate3))
+            .createdAt(DateTimeUtils.parseToMadagascarZonedDateTime(sdate3))
             .build();    
 
         return new ArrayList<>(Arrays.asList(user1, user2, user3));

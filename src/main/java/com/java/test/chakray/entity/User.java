@@ -23,7 +23,7 @@ public class User {
     private String phone;
     private String password;
     private String taxId;
-    private ZonedDateTime createAt;
+    private ZonedDateTime createdAt;
 
     @ToString.Exclude
     private Set<Address> addresses;

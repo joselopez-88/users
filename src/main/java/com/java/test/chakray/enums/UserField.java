@@ -4,9 +4,9 @@ public enum UserField {
     EMAIL("email"),
     NAME("name"),
     PHONE("phone"),
-    TAX_ID("taxId"),
+    TAX_ID("tax_id"),
     ID("id"),
-    CREATED_AT("create_at");
+    CREATED_AT("created_at");
 
     private final String value;
 
