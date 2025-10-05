@@ -1,5 +1,7 @@
 package com.java.test.chakray.enums;
 
+import com.java.test.chakray.exception.error.InvalidUserArgumentException;
+
 public enum UserField {
     EMAIL("email"),
     NAME("name"),
@@ -18,13 +20,11 @@ public enum UserField {
         return value;
     }
 
-    public static UserField fromValue(String value) {
-        for (UserField field : values()) {
-            if (field.value.equalsIgnoreCase(value)) {
-                return field;
-            }
+    public static UserField from(String value) {
+        try {
+            return UserField.valueOf(value.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidUserArgumentException("field", value);
         }
-        throw new IllegalArgumentException("Unknown field: " + value);
     }
 }
-

@@ -15,9 +15,10 @@ public class UserFilterConverter implements Converter<String, UserFilter> {
         String[] parts = splitThreeParts(source.trim());
 
         UserFilter dto = new UserFilter();
-        dto.setField(UserField.fromValue(parts[0].toUpperCase()));
-        dto.setRestriction(RestrictionType.fromValue(parts[1].toUpperCase()));
+        dto.setField(UserField.from(parts[0].toUpperCase()));
+        dto.setRestriction(RestrictionType.from(parts[1].toUpperCase()));
         dto.setValue(parts[2]);
+        
         return dto;
     }
 

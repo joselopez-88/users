@@ -1,7 +1,6 @@
 package com.java.test.chakray.enums;
 
-import java.util.HashMap;
-import java.util.Map;
+import com.java.test.chakray.exception.error.InvalidUserArgumentException;
 
 public enum CountryCode {
 
@@ -208,18 +207,6 @@ public enum CountryCode {
         return dialCode;
     }
 
-    private static final Map<String, CountryCode> CODE_MAP = new HashMap<>();
-
-    static {
-        for (CountryCode c : values()) {
-            CODE_MAP.put(c.getDialCode(), c);
-        }
-    }
-
-    public static CountryCode fromCode(String code) {
-        return CODE_MAP.get(code);
-    }
-
     public static boolean startsWithValidCode(String phoneNumber) {
 
         if(phoneNumber.length() < 10 || phoneNumber.length() > 14) {
@@ -229,7 +216,15 @@ public enum CountryCode {
         String phonePart = phoneNumber.substring(phoneNumber.length() - 10);
         String codePart = phoneNumber.substring(0, phoneNumber.length() - 10);
 
-        return phonePart.matches("\\d{10}") && fromCode(codePart) != null;
+        return phonePart.matches("\\d{10}") && from(codePart) != null;
+    }
+
+        public static CountryCode from(String value) {
+        try {
+            return CountryCode.valueOf(value.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidUserArgumentException("country code", value);
+        }
     }
 
 }

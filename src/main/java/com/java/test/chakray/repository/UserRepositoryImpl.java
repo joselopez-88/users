@@ -11,6 +11,8 @@ import org.springframework.stereotype.Repository;
 import com.java.test.chakray.entity.User;
 import com.java.test.chakray.enums.RestrictionType;
 import com.java.test.chakray.enums.UserField;
+import com.java.test.chakray.exception.error.ResourceNotFoundException;
+import com.java.test.chakray.exception.error.UserAlreadyExistsException;
 import com.java.test.chakray.service.cipher.EncryptionService;
 import com.java.test.chakray.util.DateTimeUtils;
 
@@ -28,7 +30,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public boolean save(User user) {
         if (findByTaxId(user.getTaxId().trim()).isPresent()) {
-            throw new IllegalArgumentException("User with taxId " + user.getTaxId() + " already exists.");
+            throw new UserAlreadyExistsException(user.getTaxId().toString());
         }
         user.setId(UUID.randomUUID());
         user.setPassword(encryptionService.encrypt(user.getPassword().trim()));
@@ -46,12 +48,12 @@ public class UserRepositoryImpl implements UserRepository {
         
         Optional<User> existingUserOpt = findById(id);
         if (existingUserOpt.isEmpty()) {
-            throw new IllegalArgumentException("User with id " + id + " not found.");
+            throw new ResourceNotFoundException("User", "id", id.toString());
         }
 
         Optional<User> existUserTaxId = findByTaxId(user.getTaxId().trim());
         if (existUserTaxId.isPresent() && !existUserTaxId.get().getId().equals(id)) {
-            throw new IllegalArgumentException("User with taxId " + user.getTaxId() + " already exists.");
+            throw new UserAlreadyExistsException(user.getTaxId().toString());
         }
         
         User existingUser = existingUserOpt.get();

@@ -39,7 +39,8 @@ public class UserController {
 
     @GetMapping("/sort")
     public List<UserResponse> showUsersSortedByField(@RequestParam(name = "sortedBy", defaultValue = "id") String sortedBy) {
-        UserField field = UserField.valueOf(sortedBy.toUpperCase());
+        UserField field = UserField.from(sortedBy.toUpperCase());
+
         return userService.findAllSortedByField(field);
     }
 

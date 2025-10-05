@@ -1,5 +1,7 @@
 package com.java.test.chakray.enums;
 
+import com.java.test.chakray.exception.error.InvalidUserArgumentException;
+
 public enum RestrictionType {
     CONTAINS("co"),
     EQUALS("eq"),
@@ -16,13 +18,12 @@ public enum RestrictionType {
         return code;
     }
 
-    public static RestrictionType fromValue(String code) {
-        for (RestrictionType r : values()) {
-            if (r.code.equalsIgnoreCase(code)) {
-                return r;
-            }
+    public static RestrictionType from(String value) {
+        try {
+            return RestrictionType.valueOf(value.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidUserArgumentException("restriction", value);
         }
-        throw new IllegalArgumentException("Unknown restriction: " + code);
     }
 }
 
